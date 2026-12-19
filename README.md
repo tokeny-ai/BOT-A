@@ -1,8 +1,26 @@
-# BOT-A
+<h1 align="center">BOT-A</h1>
 
-一个自托管的个人 AI 助手。打开手机，登录后就进入唯一的对话。可以打字、说话、看图表，也可以把文档交给后台制作，继续聊别的。
+<p align="center">
+  自托管的个人 AI 助手。用语音或文字交流，随时查看图表和后台任务进度。<br>
+  <sub>A self-hosted personal AI assistant built with React Native and Pi Agent.</sub>
+</p>
 
-Self-hosted, single-user AI assistant with a React Native client, a Pi agent, interruptible voice, interactive visuals, and background document workers. [English quick start](#english-quick-start)
+<p align="center">
+  <a href="#本地试用">本地试用</a> ·
+  <a href="#部署自己的实例">部署指南</a> ·
+  <a href="#english-quick-start">English quick start</a>
+</p>
+
+<p align="center">
+  <a href="docs/screenshots/weather.png"><img src="docs/screenshots/weather.png" width="32%" alt="雨天的跑步建议、逐小时降雨概率和提醒选项"></a>
+  <a href="docs/screenshots/voice.png"><img src="docs/screenshots/voice.png" width="32%" alt="深色模式下的语音对话，展示《地出》照片、讲解和追问选项"></a>
+  <a href="docs/screenshots/worker.png"><img src="docs/screenshots/worker.png" width="32%" alt="讨论咖啡店的销售数据，输入框上方同步显示后台制作 PPT 的进度"></a>
+</p>
+
+<p align="center">
+  <b>看天气选跑步时间　·　边聊边看照片　·　做月报时继续提问</b><br>
+  <sub>Android 模拟器截图，使用演示数据。点击可查看原图。《地出》摄影 <a href="https://commons.wikimedia.org/wiki/File:NASA-Apollo8-Dec24-Earthrise.jpg">NASA / Bill Anders</a>。</sub>
+</p>
 
 ## 能做什么
 
