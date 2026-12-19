@@ -1,0 +1,43 @@
+services:
+  bot:
+    image: bot-a-server:local
+    build: ./server
+    init: true
+    restart: unless-stopped
+    environment:
+      ACCOUNT_NAME: ${ACCOUNT_NAME:?Set ACCOUNT_NAME}
+      PASSWORD_HASH: ${PASSWORD_HASH:?Set PASSWORD_HASH}
+      MODEL_BASE_URL: ${MODEL_BASE_URL:?Set MODEL_BASE_URL}
+      MODEL_ID: ${MODEL_ID:?Set MODEL_ID}
+      MODEL_API_KEY: ${MODEL_API_KEY:?Set MODEL_API_KEY}
+      DEEPSEEK_SEARCH_KEY: ${DEEPSEEK_SEARCH_KEY:-}
+      DASHSCOPE_API_KEY: ${DASHSCOPE_API_KEY:-}
+      DASHSCOPE_HOST: ${DASHSCOPE_HOST:-dashscope.aliyuncs.com}
+      TTS_VOICE: ${TTS_VOICE:-Cherry}
+      COSYVOICE_VOICE: ${COSYVOICE_VOICE:-longxiaochun_v3}
+      TZ: Asia/Shanghai
+      MODEL_VISION: ${MODEL_VISION:-false}
+      ASSISTANT_INSTRUCTIONS: ${ASSISTANT_INSTRUCTIONS:-}
+    volumes:
+      - bot_data:/data
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: [/tmp]
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certs:/data
+      - caddy_config:/config
+    depends_on:
+      bot:
+        condition: service_healthy
+volumes:
+  bot_data:
+  certs:
+  caddy_config:

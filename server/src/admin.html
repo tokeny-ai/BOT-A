@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BOT-A · 管理</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f8fa;color:#242735;font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft Yahei",sans-serif}
+main{width:min(580px,91%);margin:6vh auto 80px}header,.line,.bar,.row{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header{margin-bottom:42px}b{letter-spacing:-.5px;font-size:18px}b:before{content:"";display:inline-block;width:16px;height:16px;border-radius:50%;border:2px solid #6267cc;vertical-align:-3px;margin-right:10px}
+h1{font-size:26px;margin:0 0 6px}h2{font-size:14px;color:#717786;font-weight:500;margin:27px 0 9px 2px}
+p{margin:0;color:#717786}small{display:block;font-size:13px;color:#737989;margin-top:3px}section{background:#fff;border:1px solid #e5e7ee;border-radius:17px;padding:0 21px}
+.row{padding:16px 0}.row+.row{border-top:1px solid #eef0f4}
+button,input,select{font:inherit}button{background:#565ec0;color:white;border:none;border-radius:11px;padding:11px 25px;cursor:pointer}
+button:disabled{opacity:.5}.link{background:none;color:#676b81;padding:4px}
+input:not([type=checkbox]),select{background:white;border:1px solid #dfe2eb;padding:11px 13px;border-radius:10px;min-width:0;max-width:100%;color:#242735}
+input[type=checkbox]{appearance:none;width:42px;height:24px;border-radius:14px;background:#d9dce4;flex-shrink:0;margin:0;cursor:pointer}
+input[type=checkbox]:after{content:"";width:18px;height:18px;display:block;border-radius:50%;margin:3px;background:white;transition:transform .16s}
+input:checked{background:#565ec0}input:checked:after{transform:translateX(18px)}input:disabled{opacity:.4;cursor:default}
+#login{max-width:370px;margin:12vh auto 0}#login input,#login button{display:block;width:100%;margin-top:13px}#login h1{margin-bottom:25px}
+.bar{margin-top:24px}#message{margin:12px 0;text-align:center;color:#515abe}#message.error{color:#b13850}
+[hidden]{display:none!important}
+</style></head>
+<body><main><header><b>BOT-A</b><button id="logout" class="link" hidden>退出</button></header>
+<form id="login"><h1>管理你的助手</h1><input aria-label="账号" name="username" autocomplete="username" placeholder="账号" required><input aria-label="密码" type="password" name="password" autocomplete="current-password" placeholder="密码" required><button>登录</button></form>
+<form id="settings" hidden><h1 id="title">BOT-A</h1><p id="info"></p>
+<h2>对话</h2><section><label class="row"><span>主模型<small>文字和复杂任务</small></span><select id="model"></select></label>
+<label class="row"><span>实时语音<small>语音对话中显示流式转录，回答时边展示边讲解</small></span><input type="checkbox" id="omni"></label>
+<label class="row"><span>语音讲解<small>优先讲本轮建议和理由，必要时由千问提炼。关闭后从本轮内容提取重点</small></span><input type="checkbox" id="narration"></label>
+<label class="row"><span>快速闲聊<small>开启后千问 Omni 负责闲聊，主模型负责追问和任务，使用相同声音播报</small></span><input type="checkbox" id="fastChat"></label></section>
+<h2>助手能力</h2><section>
+<label class="row"><span>动态画布<small>让主模型按问题组合图文、步骤、图表和追问</small></span><input type="checkbox" id="canvas"></label>
+<label class="row"><span>画布配图<small>需要开启联网搜索。用公开主题词搜索，手机直接加载相关图片</small></span><input type="checkbox" id="photos"></label>
+<label class="row"><span>DeepSeek 联网搜索<small>搜索公开资料，阅读网页并提供来源</small></span><input type="checkbox" id="search"></label>
+<label class="row"><span>浏览器<small>用 Playwright 浏览公开页面、操作控件并发送截图</small></span><input type="checkbox" id="browser"></label>
+<label class="row"><span>技能<small>联网调研、深度研究、数据分析、小说写作</small></span><input type="checkbox" id="skills"></label>
+<label class="row"><span>后台任务<small>关闭后暂停新的定时调度，已设置的单次提醒仍会送达</small></span><input type="checkbox" id="automation"></label>
+</section><div class="bar"><small>保存后从下一轮对话开始生效</small><button>保存</button></div></form>
+<p id="message" role="status"></p></main>
+<script>
+const el=id=>document.getElementById(id)
+let token=''
+const keys=['omni','fastChat','search','browser','skills','automation','canvas','photos','narration']
+function show(text,error=false){el('message').textContent=text;el('message').className=error?'error':''}
+function reset(){token='';el('login').hidden=false;el('settings').hidden=true;el('logout').hidden=true;show('')}
+async function api(route,data){
+ const r=await fetch('/v1/'+route,{method:data?'POST':'GET',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:data?JSON.stringify(data):undefined})
+ if(r.status===401)reset()
+ const j=await r.json()
+ if(!r.ok)throw Error(j.error||'操作失败，请重试')
+ return j
+}
+async function load(){
+ const data=await api('admin')
+ el('title').textContent=data.assistant
+ el('info').textContent=data.memories+' 条记忆　'+data.archive+' 条历史记录　'+data.jobs+' 个后台任务'
+ el('model').replaceChildren(...data.models.map(m=>new Option(m,m,false,m===data.model)))
+ for(const k of keys)el(k).checked=data.flags[k]
+ el('browser').disabled=!data.browser;el('omni').disabled=!data.voice
+ el('login').hidden=true;el('settings').hidden=false;el('logout').hidden=false
+}
+for(const id of ['login','settings'])el(id).onsubmit=async e=>{
+ e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;show('')
+ try{
+ if(id==='login'){const data=Object.fromEntries(new FormData(e.target));e.target.reset();token=(await api('login',data)).token;await load()}
+ else{const cfg=Object.fromEntries(keys.map(k=>[k,el(k).checked]));await api('admin',{...cfg,model:el('model').value});show('设置已保存')}
+ }catch(e){show(e.message,true)}finally{b.disabled=false}
+}
+el('logout').onclick=async()=>{try{await api('logout',{})}finally{reset()}}
+</script></body></html>

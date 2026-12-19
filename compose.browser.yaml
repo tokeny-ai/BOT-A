@@ -1,0 +1,22 @@
+services:
+  bot:
+    environment:
+      BROWSER_TOKEN: ${BROWSER_TOKEN:?Generate a private BROWSER_TOKEN}
+    networks: [default, isolated]
+  browser:
+    build: ./browser
+    init: true
+    restart: unless-stopped
+    environment:
+      BROWSER_TOKEN: ${BROWSER_TOKEN:?Generate a private BROWSER_TOKEN}
+      HOME: /tmp
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: [/tmp:size=384m]
+    mem_limit: 1100m
+    pids_limit: 220
+    networks: [isolated]
+networks:
+  isolated:
+    internal: true

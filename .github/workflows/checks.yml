@@ -1,0 +1,38 @@
+name: Checks
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TZ: Asia/Shanghai
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [server, mobile]
+    defaults:
+      run:
+        working-directory: ${{ matrix.project }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.21.1
+          cache: npm
+          cache-dependency-path: ${{ matrix.project }}/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - if: matrix.project == 'server'
+        run: npm test
+      - if: matrix.project == 'mobile'
+        run: |
+          npm run typecheck
+          npm test -- --runInBand
+          mkdir -p "$RUNNER_TEMP/gates"
+          javac -d "$RUNNER_TEMP/gates" android/app/src/{main,test}/java/com/tokeny/personal/*Gate*.java
+          java -cp "$RUNNER_TEMP/gates" com.tokeny.personal.InputSpeechGateTest
+          java -cp "$RUNNER_TEMP/gates" com.tokeny.personal.SpeechGateTest
